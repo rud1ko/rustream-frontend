@@ -1,3 +1,4 @@
+import { MEDIA_DOMAIN } from '@/libs/constants/url.constants'
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
 
@@ -9,7 +10,7 @@ const nextConfig: NextConfig = {
 		remotePatterns: [
 			{
 				protocol: 'https',
-				hostname: '88d6197c-0d1c-43b9-a1b3-806e8d04acc1.selstorage.ru'
+				hostname: MEDIA_DOMAIN
 			}
 		]
 	}

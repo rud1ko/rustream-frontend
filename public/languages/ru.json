@@ -289,11 +289,11 @@
 					"createForm": {
 						"heading": "Ссылки на соцсети",
 						"titleLabel": "Название ссылки",
-						"titlePlaceholder": "Youtube",
+						"titlePlaceholder": "Twitch",
 						"titleDescription": "Текст ссылки",
 						"urlLabel": "URL ссылки",
-						"urlPlaceholder": "https://github.com/rud1ko",
-						"urlDescription": "Куда ведет эта ссылка? Введите полный URL-адрес, например https://github.com/rud1ko",
+						"urlPlaceholder": "https://www.twitch.tv/buster",
+						"urlDescription": "Куда ведет эта ссылка? Введите полный URL-адрес, например https://www.twitch.tv/buster",
 						"submitButton": "Добавить",
 						"successMessage": "Ссылка на соц. сеть успешно добавлена",
 						"errorMessage": "Ошибка при добавлении ссылки на соц. сеть"

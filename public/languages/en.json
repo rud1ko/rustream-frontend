@@ -289,11 +289,11 @@
 					"createForm": {
 						"heading": "Social Media Links",
 						"titleLabel": "Link Title",
-						"titlePlaceholder": "Youtube",
+						"titlePlaceholder": "Twitch",
 						"titleDescription": "Link text",
 						"urlLabel": "Link URL",
-						"urlPlaceholder": "https://github.com/rud1ko",
-						"urlDescription": "Where does this link lead? Please enter the full URL, e.g., https://github.com/rud1ko",
+						"urlPlaceholder": "https://www.twitch.tv/buster",
+						"urlDescription": "Where does this link lead? Please enter the full URL, e.g., https://www.twitch.tv/buster",
 						"submitButton": "Add",
 						"successMessage": "Social media link successfully added",
 						"errorMessage": "Error adding social media link"

@@ -16,7 +16,7 @@ export function StreamActions({ channel }: StreamActionsProps) {
 	return (
 		<div className='mt-5 items-center space-x-3 space-y-4 lg:mt-0 lg:flex lg:space-y-0'>
 			<FollowButton channel={channel} />
-			{channel.isVerified && channel.sponsorshipPlans.length && (
+			{channel.isVerified && channel.sponsorshipPlans.length > 0 && (
 				<SupportButton channel={channel} />
 			)}
 			<StreamSettings channel={channel} />

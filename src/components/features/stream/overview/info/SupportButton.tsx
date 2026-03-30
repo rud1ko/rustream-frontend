@@ -21,7 +21,7 @@ import {
 import {
 	type FindChannelByUsernameQuery,
 	useFindSponsorsByChannelQuery,
-	useMakePaymentMutation
+	useCreatePaymentMutation
 } from '@/graphql/generated/output'
 
 import { useAuth } from '@/hooks/useAuth'
@@ -48,9 +48,9 @@ export function SupportButton({ channel }: SupportButtonProps) {
 	const sponsors = data?.findSponsorsByChannel
 
 	const [makePayment, { loading: isLoadingMakePayment }] =
-		useMakePaymentMutation({
+		useCreatePaymentMutation({
 			onCompleted(data) {
-				router.push(data.makePayment.url)
+				router.push(data.createPayment.url)
 			},
 			onError() {
 				toast.error(t('errorMessage'))

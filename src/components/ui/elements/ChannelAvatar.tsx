@@ -6,6 +6,7 @@ import { getMediaSource } from '@/utils/get-media-source'
 import { cn } from '@/utils/tw-merge'
 
 import { Avatar, AvatarFallback, AvatarImage } from '../common/Avatar'
+import { DefaultAvatar } from '@/components/images/DefaultAvatar'
 
 const avatarSizes = cva('', {
 	variants: {
@@ -45,7 +46,7 @@ export function ChannelAvatar({ size, channel, isLive }: ChannelAvatarProps) {
 						size === 'lg' && 'text-2xl'
 					)}
 				>
-					{channel.username[0]}
+					<DefaultAvatar />
 				</AvatarFallback>
 			</Avatar>
 		</div>
