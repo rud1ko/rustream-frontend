@@ -88,6 +88,21 @@ export default async function RootLayout({
 
 	return (
 		<html lang={locale} suppressHydrationWarning>
+			<head>
+				<script
+					dangerouslySetInnerHTML={{
+						__html: `
+							(function() {
+								try {
+									var config = JSON.parse(localStorage.getItem('config') || '{}');
+									var theme = config.state?.theme || 'turquoise';
+									document.documentElement.classList.add('theme-' + theme);
+								} catch(e) {}
+							})();
+						`
+					}}
+				/>
+			</head>
 			<body className={GeistSans.variable}>
 				<ColorSwitcher />
 				<ApolloClientProvider>

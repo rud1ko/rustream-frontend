@@ -16,8 +16,12 @@ export function RecommededChannels() {
 	const { isCollapsed } = useSidebar()
 
 	const { data, loading: isLoadingRecommended } =
-		useFindRecommendedChannelsQuery()
+		useFindRecommendedChannelsQuery({
+			fetchPolicy: 'cache-and-network'
+		})
 	const channels = data?.findRecommendedChannels ?? []
+
+	console.log({isLoadingRecommended})
 
 	return (
 		<div>

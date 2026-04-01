@@ -5,14 +5,17 @@ import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { Form, FormField } from '@/components/ui/common/Form'
+import { Form } from '@/components/ui/common/Form'
 import { Heading } from '@/components/ui/elements/Heading'
 import {
 	ToggleCard,
 	ToggleCardSkeleton
 } from '@/components/ui/elements/ToggleCard'
 
-import { useChangeChatSettingsMutation } from '@/graphql/generated/output'
+import {
+	FindProfileDocument,
+	useChangeChatSettingsMutation
+} from '@/graphql/generated/output'
 
 import { useCurrent } from '@/hooks/useCurrent'
 
@@ -36,15 +39,17 @@ export function ChangeChatSettings() {
 		}
 	})
 
-	const [update, { loading: isLoadingUpdate }] =
-		useChangeChatSettingsMutation({
-			onCompleted(data) {
-				toast.success(t('successMessage'))
-			},
-			onError() {
-				toast.error(t('errorMessage'))
-			}
-		})
+	const [update] = useChangeChatSettingsMutation({
+		refetchQueries: [FindProfileDocument],
+		onCompleted() {
+			toast.success(t('successMessage'))
+		},
+		onError() {
+			toast.error(t('errorMessage'))
+		}
+	})
+
+	const watchedValues = form.watch()
 
 	function onChange(
 		field: keyof TypeChangeChatSettingsSchema,
@@ -73,61 +78,30 @@ export function ChangeChatSettings() {
 					))
 				) : (
 					<Form {...form}>
-						<FormField
-							control={form.control}
-							name='isChatEnabled'
-							render={({ field }) => (
-								<ToggleCard
-									heading={t('isChatEnabled.heading')}
-									description={t('isChatEnabled.description')}
-									isDisabled={isLoadingUpdate}
-									value={field.value}
-									onChange={value =>
-										onChange('isChatEnabled', value)
-									}
-								/>
-							)}
+						<ToggleCard
+							heading={t('isChatEnabled.heading')}
+							description={t('isChatEnabled.description')}
+							value={watchedValues.isChatEnabled}
+							onChange={value => onChange('isChatEnabled', value)}
 						/>
-						<FormField
-							control={form.control}
-							name='isChatFollowersOnly'
-							render={({ field }) => (
-								<ToggleCard
-									heading={t('isChatFollowersOnly.heading')}
-									description={t(
-										'isChatFollowersOnly.description'
-									)}
-									isDisabled={isLoadingUpdate}
-									value={field.value}
-									onChange={value =>
-										onChange('isChatFollowersOnly', value)
-									}
-								/>
-							)}
+						<ToggleCard
+							heading={t('isChatFollowersOnly.heading')}
+							description={t('isChatFollowersOnly.description')}
+							value={watchedValues.isChatFollowersOnly}
+							onChange={value =>
+								onChange('isChatFollowersOnly', value)
+							}
 						/>
-						<FormField
-							control={form.control}
-							name='isChatPremiumFollowersOnly'
-							render={({ field }) => (
-								<ToggleCard
-									heading={t(
-										'isChatPremiumFollowersOnly.heading'
-									)}
-									description={t(
-										'isChatPremiumFollowersOnly.description'
-									)}
-									isDisabled={
-										isLoadingUpdate || !user?.isVerified
-									}
-									value={field.value}
-									onChange={value =>
-										onChange(
-											'isChatPremiumFollowersOnly',
-											value
-										)
-									}
-								/>
+						<ToggleCard
+							heading={t('isChatPremiumFollowersOnly.heading')}
+							description={t(
+								'isChatPremiumFollowersOnly.description'
 							)}
+							isDisabled={!user?.isVerified}
+							value={watchedValues.isChatPremiumFollowersOnly}
+							onChange={value =>
+								onChange('isChatPremiumFollowersOnly', value)
+							}
 						/>
 					</Form>
 				)}

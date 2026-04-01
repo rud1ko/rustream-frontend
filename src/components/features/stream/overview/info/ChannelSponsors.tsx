@@ -37,10 +37,11 @@ export function ChannelSponsors({ channel }: ChannelSponsorsProps) {
 					{t('heading')} {channel.displayName}
 				</CardTitle>
 			</CardHeader>
-			<CardContent className='grid grid-cols-12 px-4'>
+			<CardContent className='flex flex-wrap gap-4 px-4'>
 				{sponsors.map((sponsor, index) => (
-					<Link key={index} href={`/${sponsor.user.username}`}>
+					<Link key={index} href={`/${sponsor.user.username}`} className='flex flex-col items-center gap-2'>
 						<ChannelAvatar channel={sponsor.user} size='lg' />
+						<h2>{sponsor.user.username}</h2>
 					</Link>
 				))}
 			</CardContent>
