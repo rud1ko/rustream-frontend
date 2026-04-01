@@ -8,7 +8,9 @@ import {
 	TwitterShareButton,
 	VKShareButton
 } from 'react-share'
+import { toast } from 'sonner'
 
+import { CopyLink } from '@/components/images/CopyLink'
 import { Button } from '@/components/ui/common/Button'
 import {
 	Popover,
@@ -27,6 +29,16 @@ export function ShareActions({ channel }: ShareActionsProps) {
 
 	const shareUrl = `${window.location.origin}/${channel.username}`
 
+	const handleCopyToClipboard = async () => {
+		try {
+			await navigator.clipboard.writeText(window.location.href)
+
+			toast.success(t('successCopyLink'))
+		} catch (err) {
+			toast.error(t('errorCopyLink'))
+		}
+	}
+
 	return (
 		<Popover>
 			<PopoverTrigger asChild>
@@ -34,7 +46,7 @@ export function ShareActions({ channel }: ShareActionsProps) {
 					<Share className='size-5' />
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent side='top' className='w-[300px]'>
+			<PopoverContent side='top' className='w-[350px]'>
 				<h2 className='font-medium'>{t('heading')}</h2>
 				<div className='mt-4 flex justify-between gap-3'>
 					<TelegramShareButton url={shareUrl}>
@@ -57,6 +69,12 @@ export function ShareActions({ channel }: ShareActionsProps) {
 							<FaReddit className='size-7 text-white' />
 						</div>
 					</RedditShareButton>
+					<div
+						className='flex h-[50px] w-[50px] cursor-pointer items-center justify-center rounded-md bg-[#9147ff] transition-transform hover:-translate-y-1.5'
+						onClick={handleCopyToClipboard}
+					>
+						<CopyLink />
+					</div>
 				</div>
 			</PopoverContent>
 		</Popover>

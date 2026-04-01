@@ -1,7 +1,3 @@
-import { useParticipants } from '@livekit/components-react'
-import { User } from 'lucide-react'
-import { useTranslations } from 'next-intl'
-
 import { Skeleton } from '@/components/ui/common/Skeleton'
 import { ChannelAvatar } from '@/components/ui/elements/ChannelAvatar'
 import { ChannelVerified } from '@/components/ui/elements/ChannelVerified'
@@ -9,18 +5,13 @@ import { ChannelVerified } from '@/components/ui/elements/ChannelVerified'
 import type { FindChannelByUsernameQuery } from '@/graphql/generated/output'
 
 import { StreamActions, StreamActionsSkeleton } from './StreamActions'
+import { StreamStats } from './StreamStats'
 
 interface StreamInfoProps {
 	channel: FindChannelByUsernameQuery['findChannelByUsername']
 }
 
 export function StreamInfo({ channel }: StreamInfoProps) {
-	const t = useTranslations('stream.info')
-
-	const participants = useParticipants()
-
-	const participantCount = participants.length - 1
-
 	return (
 		<div className='space-y-5'>
 			<h1 className='text-xl font-semibold'>
@@ -40,16 +31,10 @@ export function StreamInfo({ channel }: StreamInfoProps) {
 							{channel.displayName}
 							{channel.isVerified && <ChannelVerified />}
 						</h2>
-						{channel.stream.isLive ? (
-							<div className='flex items-center gap-x-1 text-xs font-semibold text-rose-500'>
-								<User className='size-4' />
-								{participantCount} {t('viewers')}
-							</div>
-						) : (
-							<p className='text-xs font-semibold text-muted-foreground'>
-								{t('offline')}
-							</p>
-						)}
+						<StreamStats
+							startedAt={channel.stream.startedAt}
+							isLive={channel.stream.isLive}
+						/>
 					</div>
 				</div>
 				<StreamActions channel={channel} />

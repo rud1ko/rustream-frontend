@@ -53,7 +53,11 @@
 	},
 	"home": {
 		"streamsHeading": "Channels You Might Like",
-		"categoriesHeading": "Categories You Might Like"
+		"categoriesHeading": "Categories You Might Like",
+		"liveStreamsHeading": {
+			"text": "Channels that are currently on live",
+			"emptyText": "Unfortunately, no one is on air at the moment"
+		}
 	},
 	"categories": {
 		"heading": "Categories",
@@ -100,7 +104,9 @@
 				"errorMessage": "Error while creating payment"
 			},
 			"share": {
-				"heading": "Share"
+				"heading": "Share",
+				"successCopyLink": "The link was copied successfully",
+				"errorCopyLink": "Error copying link"
 			}
 		},
 		"aboutChannel": {

@@ -2,8 +2,11 @@ import { getTranslations } from 'next-intl/server'
 
 import { CategoriesList } from '@/components/features/category/list/CategoriesList'
 import { StreamsList } from '@/components/features/stream/list/StreamsList'
+import { StreamsOnlineList } from '@/components/features/stream/list/StreamsOnlineList'
 
 import {
+	FindAllOnlineStreamsDocument,
+	FindAllOnlineStreamsQuery,
 	FindRandomCategoriesDocument,
 	type FindRandomCategoriesQuery,
 	FindRandomStreamsDocument,
@@ -66,11 +69,39 @@ async function findRandomCategories() {
 	}
 }
 
+async function findAllOnlineStreams() {
+	try {
+		const query = FindAllOnlineStreamsDocument.loc?.source.body
+
+		const response = await fetch(SERVER_URL, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify({ query }),
+			next: {
+				revalidate: 30
+			}
+		})
+
+		const data = await response.json()
+
+		return {
+			liveStreams: data.data
+				.findAllOnlineStreams as FindAllOnlineStreamsQuery['findAllOnlineStreams']
+		}
+	} catch (error) {
+		console.log(error)
+		throw new Error('Ошибка при получении онлайн стримов')
+	}
+}
+
 export default async function HomePage() {
 	const t = await getTranslations('home')
 
 	const { streams } = await findRandomStreams()
 	const { categories } = await findRandomCategories()
+	const { liveStreams } = await findAllOnlineStreams()
 
 	return (
 		<div className='space-y-10'>
@@ -78,6 +109,10 @@ export default async function HomePage() {
 			<CategoriesList
 				heading={t('categoriesHeading')}
 				categories={categories}
+			/>
+			<StreamsOnlineList
+				heading={t('liveStreamsHeading.text')}
+				streams={liveStreams}
 			/>
 		</div>
 	)

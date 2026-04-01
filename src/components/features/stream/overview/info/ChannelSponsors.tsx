@@ -41,7 +41,12 @@ export function ChannelSponsors({ channel }: ChannelSponsorsProps) {
 				{sponsors.map((sponsor, index) => (
 					<Link key={index} href={`/${sponsor.user.username}`} className='flex flex-col items-center gap-2'>
 						<ChannelAvatar channel={sponsor.user} size='lg' />
-						<h2>{sponsor.user.username}</h2>
+						<h2 className='font-bold self-start'>
+							Ник: <span className='font-normal'>{sponsor.user.username}</span>
+						</h2>
+						<h4 className='font-bold self-start'>
+							План: <span className='font-normal'>{sponsor?.plan?.title}</span>
+						</h4>
 					</Link>
 				))}
 			</CardContent>

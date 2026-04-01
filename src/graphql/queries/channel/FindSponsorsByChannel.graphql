@@ -5,5 +5,8 @@ query FindSponsorsByChannel($channelId: String!) {
 			username
 			avatar
 		}
+		plan {
+			title
+		}
 	}
 }
