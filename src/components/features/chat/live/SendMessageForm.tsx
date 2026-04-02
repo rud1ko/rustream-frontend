@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { SendHorizonal } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
@@ -24,13 +25,73 @@ import {
 	sendMessageSchema
 } from '@/schemas/chat/send-message.schema'
 
+import { ChatRulesDialog } from './ChatRulesDialog'
+
 interface SendMessageFormProps {
 	channel: FindChannelByUsernameQuery['findChannelByUsername']
 	isDisabled: boolean
+	isOwnerChannel: boolean
 }
 
-export function SendMessageForm({ channel, isDisabled }: SendMessageFormProps) {
+const CHAT_RULES_KEY = 'chat_rules_accepted'
+
+function getRulesAccepted(username: string): boolean {
+	if (typeof window === 'undefined') return false
+	const data = localStorage.getItem(CHAT_RULES_KEY)
+	if (!data) return false
+	try {
+		const parsed = JSON.parse(data) as Record<string, boolean>
+		return parsed[username] === true
+	} catch {
+		return false
+	}
+}
+
+function setRulesAccepted(username: string): void {
+	const data = localStorage.getItem(CHAT_RULES_KEY)
+	let parsed: Record<string, boolean> = {}
+	try {
+		if (data) parsed = JSON.parse(data)
+	} catch {
+		parsed = {}
+	}
+	parsed[username] = true
+	localStorage.setItem(CHAT_RULES_KEY, JSON.stringify(parsed))
+}
+
+export function SendMessageForm({
+	channel,
+	isDisabled,
+	isOwnerChannel
+}: SendMessageFormProps) {
 	const t = useTranslations('stream.chat.sendMessage')
+
+	const [showRulesDialog, setShowRulesDialog] = useState(false)
+	const [hasAcceptedRules, setHasAcceptedRules] = useState(true)
+
+	useEffect(() => {
+		if (isOwnerChannel) {
+			setHasAcceptedRules(true)
+		} else {
+			setHasAcceptedRules(getRulesAccepted(channel.username))
+		}
+	}, [channel.username, isOwnerChannel])
+
+	const handleInputFocus = useCallback(() => {
+		if (!hasAcceptedRules && !isOwnerChannel) {
+			setShowRulesDialog(true)
+		}
+	}, [hasAcceptedRules, isOwnerChannel])
+
+	const handleAcceptRules = useCallback(() => {
+		setRulesAccepted(channel.username)
+		setHasAcceptedRules(true)
+		setShowRulesDialog(false)
+	}, [channel.username])
+
+	const handleCloseRules = useCallback(() => {
+		setShowRulesDialog(false)
+	}, [])
 
 	const form = useForm<TypeSendMessageSchema>({
 		resolver: zodResolver(sendMessageSchema),
@@ -75,6 +136,7 @@ export function SendMessageForm({ channel, isDisabled }: SendMessageFormProps) {
 									<Textarea
 										placeholder={t('placeholder')}
 										rows={1}
+										onFocus={handleInputFocus}
 										onInput={e => {
 											e.currentTarget.style.height =
 												'auto'
@@ -118,6 +180,11 @@ export function SendMessageForm({ channel, isDisabled }: SendMessageFormProps) {
 					<SendHorizonal className='size-4' />
 				</Button>
 			</form>
+			<ChatRulesDialog
+				isOpen={showRulesDialog}
+				onAccept={handleAcceptRules}
+				onClose={handleCloseRules}
+			/>
 		</Form>
 	)
 }

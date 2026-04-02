@@ -1,5 +1,6 @@
 query FindChatMessagesByStream($streamId: String!) {
 	findChatMessagesByStream(streamId: $streamId) {
+		id
 		createdAt
 		text
 		user {

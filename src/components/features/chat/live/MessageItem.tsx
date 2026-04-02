@@ -22,12 +22,12 @@ export function MessageItem({ message, isSponsor }: MessageItemProps) {
 			<p className='text-sm text-muted-foreground'>{formattedTime}</p>
 			<div className='flex grow flex-wrap items-baseline gap-1'>
 				<p className='flex items-center whitespace-nowrap text-sm font-semibold'>
+					{isSponsor && (
+						<Medal className='mr-1 size-3.5' style={{ color }} />
+					)}
 					<span className='truncate' style={{ color }}>
 						{message.user.username}
 					</span>
-					{isSponsor && (
-						<Medal className='ml-1 size-3.5' style={{ color }} />
-					)}
 				</p>
 				<p className='break-all text-sm'>{message.text}</p>
 			</div>

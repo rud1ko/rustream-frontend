@@ -27,11 +27,11 @@ export function OfflineStream({ channel }: OfflineStreamProps) {
 
 	return (
 		<Card
-			className='flex h-full flex-col items-center justify-center'
+			className='flex h-full flex-col items-center justify-center rounded-none border-0'
 			style={backgroundStyle}
 		>
 			{channel.stream.thumbnailUrl && (
-				<div className='absolute inset-0 z-0 rounded-lg bg-black opacity-60' />
+				<div className='absolute inset-0 z-0 bg-black opacity-60' />
 			)}
 			<WifiOff className='z-10 size-12 text-muted-foreground' />
 			<p className='z-10 mt-3 text-lg text-white'>

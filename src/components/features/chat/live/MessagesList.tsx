@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+import { Button } from '@/components/ui/common/Button'
 
 import {
 	type FindChannelByUsernameQuery,
-	FindChatMessagesByStreamQuery,
+	type FindChatMessagesByStreamQuery,
 	useChatMessageAddedSubscription,
 	useFindChatMessagesByStreamQuery,
 	useFindSponsorsByChannelQuery
@@ -14,55 +18,105 @@ interface MessagesListProps {
 	channel: FindChannelByUsernameQuery['findChannelByUsername']
 }
 
+type ChatMessage =
+	FindChatMessagesByStreamQuery['findChatMessagesByStream'][number]
+
 export function MessagesList({ channel }: MessagesListProps) {
-	const { data } = useFindChatMessagesByStreamQuery({
-		variables: {
-			streamId: channel.stream.id
-		}
+	const t = useTranslations('stream.chat')
+
+	const scrollRef = useRef<HTMLDivElement>(null)
+	const [messages, setMessages] = useState<ChatMessage[]>([])
+	const [hasNewMessage, setHasNewMessage] = useState(false)
+
+	const { data: messagesData } = useFindChatMessagesByStreamQuery({
+		variables: { streamId: channel.stream.id }
 	})
 
 	const { data: sponsorsData } = useFindSponsorsByChannelQuery({
-		variables: {
-			channelId: channel.id
-		}
+		variables: { channelId: channel.id }
 	})
-	const sponsors = sponsorsData?.findSponsorsByChannel ?? []
-
-	const sponsorIds = new Set(sponsors.map(sponor => sponor.user.id))
-
-	const [messages, setMessages] = useState<
-		FindChatMessagesByStreamQuery['findChatMessagesByStream']
-	>([])
 
 	const { data: newMessageData } = useChatMessageAddedSubscription({
-		variables: {
-			streamId: channel.stream.id
-		}
+		variables: { streamId: channel.stream.id }
 	})
 
-	useEffect(() => {
-		if (data && data.findChatMessagesByStream) {
-			setMessages(data.findChatMessagesByStream)
+	const sponsorIds = useMemo(
+		() =>
+			new Set(
+				sponsorsData?.findSponsorsByChannel?.map(s => s.user.id) ?? []
+			),
+		[sponsorsData]
+	)
+
+	const sortedMessages = useMemo(() => [...messages].reverse(), [messages])
+
+	const isAtBottom = useCallback(() => {
+		if (!scrollRef.current) return true
+		const { scrollTop, scrollHeight, clientHeight } = scrollRef.current
+		return scrollHeight - scrollTop - clientHeight <= 10
+	}, [])
+
+	const scrollToBottom = useCallback((smooth = true) => {
+		scrollRef.current?.scrollTo({
+			top: scrollRef.current.scrollHeight,
+			behavior: smooth ? 'smooth' : 'instant'
+		})
+		setHasNewMessage(false)
+	}, [])
+
+	const handleScroll = useCallback(() => {
+		if (isAtBottom()) {
+			setHasNewMessage(false)
 		}
-	}, [data])
+	}, [isAtBottom])
 
 	useEffect(() => {
-		if (newMessageData) {
-			const newMessage = newMessageData.chatMessageAdded
-
-			setMessages(prev => [newMessage, ...prev])
+		if (messagesData?.findChatMessagesByStream) {
+			setMessages(messagesData.findChatMessagesByStream)
 		}
-	}, [newMessageData])
+	}, [messagesData])
+
+	useEffect(() => {
+		if (!newMessageData?.chatMessageAdded) return
+
+		const wasAtBottom = isAtBottom()
+
+		setMessages(prev => [newMessageData.chatMessageAdded, ...prev])
+
+		if (wasAtBottom) {
+			setTimeout(() => scrollToBottom(), 0)
+		} else {
+			setHasNewMessage(true)
+		}
+	}, [newMessageData, isAtBottom, scrollToBottom])
 
 	return (
-		<div className='flex h-full flex-1 flex-col-reverse overflow-y-auto'>
-			{messages.map((message, index) => (
-				<MessageItem
-					key={index}
-					message={message}
-					isSponsor={sponsorIds.has(message.user.id)}
-				/>
-			))}
+		<div className='relative min-h-0 flex-1'>
+			<div
+				ref={scrollRef}
+				onScroll={handleScroll}
+				className='scrollbar-hide h-full overflow-y-auto'
+			>
+				<div className='flex flex-col'>
+					{sortedMessages.map(message => (
+						<MessageItem
+							key={message.id}
+							message={message}
+							isSponsor={sponsorIds.has(message.user.id)}
+						/>
+					))}
+				</div>
+			</div>
+			{hasNewMessage && (
+				<Button
+					variant='secondary'
+					onClick={() => scrollToBottom()}
+					className='absolute bottom-2 left-1/2 -translate-x-1/2 opacity-80 hover:opacity-100'
+				>
+					<ChevronDown className='mr-1 size-4' />
+					{t('newMessage')}
+				</Button>
+			)}
 		</div>
 	)
 }

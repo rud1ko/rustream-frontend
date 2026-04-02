@@ -88,13 +88,13 @@ export function LiveChat({
 	}
 
 	return (
-		<Card className='flex h-[82%] w-full flex-col overflow-y-auto lg:fixed lg:w-[21.5%] xl:mt-0'>
-			<CardHeader className='border-b py-2'>
+		<Card className='flex h-full w-full flex-col overflow-hidden rounded-none border-0 border-l'>
+			<CardHeader className='flex-shrink-0 border-b py-2'>
 				<CardTitle className='text-center text-lg'>
 					{t('heading')}
 				</CardTitle>
 			</CardHeader>
-			<CardContent className='flex h-full flex-col overflow-y-auto p-4'>
+			<CardContent className='flex min-h-0 flex-1 flex-col overflow-hidden p-4'>
 				{isOnline ? (
 					<>
 						<MessagesList channel={channel} />
@@ -111,6 +111,7 @@ export function LiveChat({
 						<SendMessageForm
 							channel={channel}
 							isDisabled={isDisabled}
+							isOwnerChannel={isOwnerChannel}
 						/>
 					</>
 				) : (
@@ -130,7 +131,5 @@ export function LiveChat({
 }
 
 export function LiveChatSkeleton() {
-	return (
-		<Skeleton className='fixed my-8 flex h-[82%] w-[21.5%] flex-col xl:mt-0' />
-	)
+	return <Skeleton className='h-full w-full rounded-none border-l' />
 }

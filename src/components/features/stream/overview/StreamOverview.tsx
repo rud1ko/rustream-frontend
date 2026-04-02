@@ -9,7 +9,6 @@ import { useStreamToken } from '@/hooks/useStreamToken'
 import { LiveChat, LiveChatSkeleton } from '../../chat/live/LiveChat'
 
 import { AboutChannel, AboutChannelSkeleton } from './info/AboutChannel'
-import { ChannelSponsors } from './info/ChannelSponsors'
 import { StreamInfo, StreamInfoSkeleton } from './info/StreamInfo'
 import { StreamVideo, StreamVideoSkeleton } from './player/StreamVideo'
 
@@ -25,41 +24,48 @@ export function StreamOverview({ channel }: StreamOverviewProps) {
 	}
 
 	return (
-		<LiveKitRoom
-			token={token}
-			serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_WS_URL}
-			className='mx-auto grid max-w-screen-xl grid-cols-1 gap-6 lg:grid-cols-7'
-		>
-			<div className='order-1 col-span-1 flex flex-col lg:col-span-5'>
-				<StreamVideo channel={channel} />
-				<StreamInfo channel={channel} />
-				<AboutChannel channel={channel} />
-				<ChannelSponsors channel={channel} />
-			</div>
-			<div className='order-2 col-span-1 flex h-80 flex-col space-y-6 lg:col-span-2'>
-				<LiveChat
-					channel={channel}
-					isChatEnabled={channel.stream.isChatEnabled}
-					isChatFollowersOnly={channel.stream.isChatFollowersOnly}
-					isChatPremiumFollowersOnly={
-						channel.stream.isChatPremiumFollowersOnly
-					}
-				/>
-			</div>
-		</LiveKitRoom>
+		<div className='-m-8 h-[calc(100vh-75px)] w-[calc(100%+4rem)] overflow-x-hidden'>
+			<LiveKitRoom
+				token={token}
+				serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_WS_URL}
+				className='relative h-full w-full'
+			>
+				<div className='scrollbar-hide h-full overflow-y-auto lg:mr-[22rem]'>
+					<StreamVideo channel={channel} />
+					<div className='p-4'>
+						<StreamInfo channel={channel} />
+						<AboutChannel channel={channel} />
+					</div>
+				</div>
+				<div className='fixed right-0 top-[75px] hidden h-[calc(100vh-75px)] w-[22rem] overflow-hidden overscroll-contain lg:block'>
+					<LiveChat
+						channel={channel}
+						isChatEnabled={channel.stream.isChatEnabled}
+						isChatFollowersOnly={channel.stream.isChatFollowersOnly}
+						isChatPremiumFollowersOnly={
+							channel.stream.isChatPremiumFollowersOnly
+						}
+					/>
+				</div>
+			</LiveKitRoom>
+		</div>
 	)
 }
 
 export function StreamOverviewSkeleton() {
 	return (
-		<div className='mx-auto grid max-w-screen-xl grid-cols-1 gap-6 lg:grid-cols-7'>
-			<div className='order-1 col-span-1 flex flex-col lg:col-span-5'>
-				<StreamVideoSkeleton />
-				<StreamInfoSkeleton />
-				<AboutChannelSkeleton />
-			</div>
-			<div className='order-2 col-span-1 flex h-80 flex-col space-y-6 lg:col-span-2'>
-				<LiveChatSkeleton />
+		<div className='-m-8 h-[calc(100vh-75px)] w-[calc(100%+4rem)] overflow-x-hidden'>
+			<div className='relative h-full w-full'>
+				<div className='scrollbar-hide h-full overflow-y-auto lg:mr-[22rem]'>
+					<StreamVideoSkeleton />
+					<div className='p-4'>
+						<StreamInfoSkeleton />
+						<AboutChannelSkeleton />
+					</div>
+				</div>
+				<div className='fixed right-0 top-[75px] hidden h-[calc(100vh-75px)] w-[22rem] overflow-hidden overscroll-contain lg:block'>
+					<LiveChatSkeleton />
+				</div>
 			</div>
 		</div>
 	)

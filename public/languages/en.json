@@ -122,6 +122,17 @@
 			"unavailable": "Chat unavailable",
 			"unavailableMessage": "Chat is unavailable while there is no stream on the channel. Please check back later!",
 			"loading": "Connecting...",
+			"newMessage": "New message",
+			"rules": {
+				"heading": "Chat Rules",
+				"description": "Please read the chat rules before sending messages.",
+				"rule1": "Be respectful to other chat participants",
+				"rule2": "No spam or advertising without permission",
+				"rule3": "Do not use offensive language",
+				"rule4": "Do not share personal information",
+				"rule5": "Follow moderator instructions",
+				"accept": "Accept"
+			},
 			"info": {
 				"authRequired": "Authorization required",
 				"chatDisabled": "Chat disabled",

@@ -862,7 +862,7 @@ export type FindChatMessagesByStreamQueryVariables = Exact<{
 }>;
 
 
-export type FindChatMessagesByStreamQuery = { __typename?: 'Query', findChatMessagesByStream: Array<{ __typename?: 'ChatMessageModel', createdAt: any, text: string, user: { __typename?: 'UserModel', id: string, username: string } }> };
+export type FindChatMessagesByStreamQuery = { __typename?: 'Query', findChatMessagesByStream: Array<{ __typename?: 'ChatMessageModel', id: string, createdAt: any, text: string, user: { __typename?: 'UserModel', id: string, username: string } }> };
 
 export type FindMyFollowersQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -946,7 +946,7 @@ export type ChatMessageAddedSubscriptionVariables = Exact<{
 }>;
 
 
-export type ChatMessageAddedSubscription = { __typename?: 'Subscription', chatMessageAdded: { __typename?: 'ChatMessageModel', createdAt: any, text: string, user: { __typename?: 'UserModel', id: string, username: string } } };
+export type ChatMessageAddedSubscription = { __typename?: 'Subscription', chatMessageAdded: { __typename?: 'ChatMessageModel', id: string, createdAt: any, text: string, user: { __typename?: 'UserModel', id: string, username: string } } };
 
 
 export const CreateUserDocument = gql`
@@ -2301,6 +2301,7 @@ export type FindSponsorsByChannelQueryResult = Apollo.QueryResult<FindSponsorsBy
 export const FindChatMessagesByStreamDocument = gql`
     query FindChatMessagesByStream($streamId: String!) {
   findChatMessagesByStream(streamId: $streamId) {
+    id
     createdAt
     text
     user {
@@ -3034,6 +3035,7 @@ export type GenerateTotpSecretQueryResult = Apollo.QueryResult<GenerateTotpSecre
 export const ChatMessageAddedDocument = gql`
     subscription ChatMessageAdded($streamId: String!) {
   chatMessageAdded(streamId: $streamId) {
+    id
     createdAt
     text
     user {

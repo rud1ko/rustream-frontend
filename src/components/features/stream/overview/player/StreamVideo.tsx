@@ -38,7 +38,7 @@ export function StreamVideo({ channel }: StreamVideoProps) {
 	}
 
 	return (
-		<div className='group relative mb-6 aspect-video rounded-lg'>
+		<div className='group relative aspect-video'>
 			{content}
 		</div>
 	)
@@ -46,8 +46,8 @@ export function StreamVideo({ channel }: StreamVideoProps) {
 
 export function StreamVideoSkeleton() {
 	return (
-		<div className='mb-6 aspect-video'>
-			<Skeleton className='h-full w-full rounded-lg' />
+		<div className='aspect-video'>
+			<Skeleton className='h-full w-full rounded-none' />
 		</div>
 	)
 }

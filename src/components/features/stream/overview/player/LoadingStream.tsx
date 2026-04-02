@@ -7,7 +7,7 @@ export function LoadingStream() {
 	const t = useTranslations('stream.video')
 
 	return (
-		<Card className='relative flex h-full flex-col items-center justify-center'>
+		<Card className='relative flex h-full flex-col items-center justify-center rounded-none border-0'>
 			<Loader className='size-12 animate-spin text-muted-foreground' />
 			<p className='mt-3 text-lg text-muted-foreground'>{t('loading')}</p>
 		</Card>
