@@ -1,11 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { SendHorizonal } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
-import { Button } from '@/components/ui/common/Button'
 import {
 	Form,
 	FormControl,
@@ -20,17 +18,26 @@ import {
 	useSendChatMessageMutation
 } from '@/graphql/generated/output'
 
+import { useChat } from '@/hooks/useChat'
+
 import {
 	type TypeSendMessageSchema,
 	sendMessageSchema
 } from '@/schemas/chat/send-message.schema'
 
+import { ChatInfo } from './ChatInfo'
+import { ChatReplyPreview } from './ChatReplyPreview'
 import { ChatRulesDialog } from './ChatRulesDialog'
 
 interface SendMessageFormProps {
 	channel: FindChannelByUsernameQuery['findChannelByUsername']
 	isDisabled: boolean
 	isOwnerChannel: boolean
+	isFollower: boolean
+	isSponsor: boolean
+	isChatEnabled: boolean
+	isChatFollowersOnly: boolean
+	isChatPremiumFollowersOnly: boolean
 }
 
 const CHAT_RULES_KEY = 'chat_rules_accepted'
@@ -62,9 +69,15 @@ function setRulesAccepted(username: string): void {
 export function SendMessageForm({
 	channel,
 	isDisabled,
-	isOwnerChannel
+	isOwnerChannel,
+	isFollower,
+	isSponsor,
+	isChatEnabled,
+	isChatFollowersOnly,
+	isChatPremiumFollowersOnly
 }: SendMessageFormProps) {
-	const t = useTranslations('stream.chat.sendMessage')
+	const t = useTranslations('stream.chat')
+	const { replyTo, clearReply } = useChat()
 
 	const [showRulesDialog, setShowRulesDialog] = useState(false)
 	const [hasAcceptedRules, setHasAcceptedRules] = useState(true)
@@ -102,22 +115,22 @@ export function SendMessageForm({
 
 	const [send, { loading: isLoadingSend }] = useSendChatMessageMutation({
 		onError() {
-			toast.error(t('errorMessage'))
+			toast.error(t('sendMessage.errorMessage'))
 		}
 	})
-
-	const { isValid } = form.formState
 
 	function onSubmit(data: TypeSendMessageSchema) {
 		send({
 			variables: {
 				data: {
 					text: data.text,
-					streamId: channel.stream.id
+					streamId: channel.stream.id,
+					replyToId: replyTo?.id
 				}
 			}
 		})
 		form.reset()
+		clearReply()
 	}
 
 	return (
@@ -130,55 +143,73 @@ export function SendMessageForm({
 					control={form.control}
 					name='text'
 					render={({ field }) => (
-						<FormItem className='w-60'>
+						<FormItem className='w-full'>
 							<FormControl>
-								<div className='relative'>
-									<Textarea
-										placeholder={t('placeholder')}
-										rows={1}
-										onFocus={handleInputFocus}
-										onInput={e => {
-											e.currentTarget.style.height =
-												'auto'
-											e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`
-										}}
-										onKeyDown={e => {
-											if (
-												e.key === 'Enter' &&
-												!e.shiftKey
-											) {
-												e.preventDefault()
-												form.handleSubmit(onSubmit)()
-											}
-										}}
-										className='min-h-[40px] resize-none pr-8'
-										disabled={isDisabled || isLoadingSend}
-										{...field}
+								<div>
+									<ChatInfo
+										isOwnerChannel={isOwnerChannel}
+										isFollower={isFollower}
+										isSponsor={isSponsor}
+										isChatEnabled={isChatEnabled}
+										isChatFollowersOnly={
+											isChatFollowersOnly
+										}
+										isChatPremiumFollowersOnly={
+											isChatPremiumFollowersOnly
+										}
 									/>
-									<div className='absolute right-2 top-2 cursor-pointer'>
-										<EmojiPicker
-											onChange={(emoji: string) =>
-												field.onChange(
-													`${field.value} ${emoji}`
-												)
+									<ChatReplyPreview replyTo={replyTo} />
+									<div className='relative'>
+										<Textarea
+											placeholder={
+												replyTo
+													? `@${replyTo.username}`
+													: t(
+															'sendMessage.placeholder'
+														)
 											}
-											isDisabled={
+											rows={1}
+											onFocus={handleInputFocus}
+											onInput={e => {
+												e.currentTarget.style.height =
+													'auto'
+												e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`
+											}}
+											onKeyDown={e => {
+												if (
+													e.key === 'Enter' &&
+													!e.shiftKey
+												) {
+													e.preventDefault()
+													form.handleSubmit(
+														onSubmit
+													)()
+												}
+											}}
+											className='min-h-[40px] w-full resize-none pr-8'
+											disabled={
 												isDisabled || isLoadingSend
 											}
+											{...field}
 										/>
+										<div className='absolute right-2 top-2 cursor-pointer'>
+											<EmojiPicker
+												onChange={(emoji: string) =>
+													field.onChange(
+														`${field.value} ${emoji}`
+													)
+												}
+												isDisabled={
+													isDisabled || isLoadingSend
+												}
+											/>
+										</div>
 									</div>
 								</div>
 							</FormControl>
 						</FormItem>
 					)}
 				/>
-				<Button
-					size='lgIcon'
-					type='submit'
-					disabled={isDisabled || !isValid || isLoadingSend}
-				>
-					<SendHorizonal className='size-4' />
-				</Button>
 			</form>
 			<ChatRulesDialog
 				isOpen={showRulesDialog}

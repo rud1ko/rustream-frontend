@@ -7,5 +7,13 @@ query FindChatMessagesByStream($streamId: String!) {
 			id
 			username
 		}
+		replyTo {
+			id
+			text
+			user {
+				id
+				username
+			}
+		}
 	}
 }

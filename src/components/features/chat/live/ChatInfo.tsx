@@ -3,6 +3,8 @@ import { useTranslations } from 'next-intl'
 
 import { useAuth } from '@/hooks/useAuth'
 
+import { ChatAttention } from './ChatAttention'
+
 interface ChatInfoProps {
 	isOwnerChannel: boolean
 	isFollower: boolean
@@ -28,10 +30,10 @@ export function ChatInfo({
 
 	if (!isAuthenticated) {
 		message = t('authRequired')
-	} else if (isOwnerChannel) {
-		return null
 	} else if (!isChatEnabled) {
 		message = t('chatDisabled')
+	} else if (isOwnerChannel) {
+		return null
 	} else if (isChatPremiumFollowersOnly && !isSponsor) {
 		message = t('premiumFollowersOnly')
 	} else if (isChatFollowersOnly && !isFollower) {
@@ -41,9 +43,11 @@ export function ChatInfo({
 	}
 
 	return (
-		<div className='mt-2 flex h-10 w-full items-center gap-x-2 rounded-md border bg-accent px-3 text-muted-foreground'>
-			<Info className='size-4' />
-			<p className='text-sm font-semibold'>{message}</p>
-		</div>
+		<ChatAttention>
+			<div className='flex items-center text-xs font-medium'>
+				<Info className='mr-1.5 size-3.5' />
+				<span>{message}</span>
+			</div>
+		</ChatAttention>
 	)
 }

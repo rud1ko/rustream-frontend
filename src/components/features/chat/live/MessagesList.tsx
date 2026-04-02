@@ -16,16 +16,23 @@ import { MessageItem } from './MessageItem'
 
 interface MessagesListProps {
 	channel: FindChannelByUsernameQuery['findChannelByUsername']
+	isDisabled: boolean
+	userId?: string
 }
 
 type ChatMessage =
 	FindChatMessagesByStreamQuery['findChatMessagesByStream'][number]
 
-export function MessagesList({ channel }: MessagesListProps) {
+export function MessagesList({
+	channel,
+	isDisabled,
+	userId
+}: MessagesListProps) {
 	const t = useTranslations('stream.chat')
 
 	const scrollRef = useRef<HTMLDivElement>(null)
-	const [messages, setMessages] = useState<ChatMessage[]>([])
+	const [initialMessages, setInitialMessages] = useState<ChatMessage[]>([])
+	const [newMessages, setNewMessages] = useState<ChatMessage[]>([])
 	const [hasNewMessage, setHasNewMessage] = useState(false)
 
 	const { data: messagesData } = useFindChatMessagesByStreamQuery({
@@ -48,7 +55,15 @@ export function MessagesList({ channel }: MessagesListProps) {
 		[sponsorsData]
 	)
 
-	const sortedMessages = useMemo(() => [...messages].reverse(), [messages])
+	const sortedInitialMessages = useMemo(
+		() => [...initialMessages].reverse(),
+		[initialMessages]
+	)
+
+	const sortedNewMessages = useMemo(
+		() => [...newMessages].reverse(),
+		[newMessages]
+	)
 
 	const isAtBottom = useCallback(() => {
 		if (!scrollRef.current) return true
@@ -72,16 +87,17 @@ export function MessagesList({ channel }: MessagesListProps) {
 
 	useEffect(() => {
 		if (messagesData?.findChatMessagesByStream) {
-			setMessages(messagesData.findChatMessagesByStream)
+			setInitialMessages(messagesData.findChatMessagesByStream)
+			setTimeout(() => scrollToBottom(false), 0)
 		}
-	}, [messagesData])
+	}, [messagesData, scrollToBottom])
 
 	useEffect(() => {
 		if (!newMessageData?.chatMessageAdded) return
 
 		const wasAtBottom = isAtBottom()
 
-		setMessages(prev => [newMessageData.chatMessageAdded, ...prev])
+		setNewMessages(prev => [newMessageData.chatMessageAdded, ...prev])
 
 		if (wasAtBottom) {
 			setTimeout(() => scrollToBottom(), 0)
@@ -97,12 +113,28 @@ export function MessagesList({ channel }: MessagesListProps) {
 				onScroll={handleScroll}
 				className='scrollbar-hide h-full overflow-y-auto'
 			>
-				<div className='flex flex-col'>
-					{sortedMessages.map(message => (
+				<div className='flex flex-col px-2 pt-3'>
+					{sortedInitialMessages.map(message => (
 						<MessageItem
 							key={message.id}
 							message={message}
 							isSponsor={sponsorIds.has(message.user.id)}
+							isDisabled={isDisabled}
+							isYourMessage={message.user.id === userId}
+							userId={userId}
+						/>
+					))}
+					<div className='px-4 py-2 text-center text-sm text-muted-foreground'>
+						{t('welcome')}
+					</div>
+					{sortedNewMessages.map(message => (
+						<MessageItem
+							key={message.id}
+							message={message}
+							isSponsor={sponsorIds.has(message.user.id)}
+							isDisabled={isDisabled}
+							isYourMessage={message.user.id === userId}
+							userId={userId}
 						/>
 					))}
 				</div>

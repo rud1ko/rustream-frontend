@@ -5,6 +5,7 @@ import {
 import { ConnectionState } from 'livekit-client'
 import { MessageSquareOff } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useEffect } from 'react'
 
 import {
 	Card,
@@ -21,9 +22,9 @@ import {
 } from '@/graphql/generated/output'
 
 import { useAuth } from '@/hooks/useAuth'
+import { useChat } from '@/hooks/useChat'
 import { useCurrent } from '@/hooks/useCurrent'
 
-import { ChatInfo } from './ChatInfo'
 import { LoadingChat } from './LoadingChat'
 import { MessagesList } from './MessagesList'
 import { SendMessageForm } from './SendMessageForm'
@@ -45,6 +46,7 @@ export function LiveChat({
 
 	const { isAuthenticated } = useAuth()
 	const { user, isLoadingProfile } = useCurrent()
+	const { clearReply } = useChat()
 
 	const { data: followingsData, loading: isLoadingFollowings } =
 		useFindMyFollowingsQuery({
@@ -58,6 +60,11 @@ export function LiveChat({
 				channelId: channel.id
 			}
 		})
+
+	useEffect(() => {
+		return clearReply()
+	}, [])
+
 	const sponsors = sponsorsData?.findSponsorsByChannel ?? []
 
 	const isOwnerChannel = user?.id === channel.id
@@ -94,11 +101,17 @@ export function LiveChat({
 					{t('heading')}
 				</CardTitle>
 			</CardHeader>
-			<CardContent className='flex min-h-0 flex-1 flex-col overflow-hidden p-4'>
+			<CardContent className='flex min-h-0 flex-1 flex-col p-2'>
 				{isOnline ? (
 					<>
-						<MessagesList channel={channel} />
-						<ChatInfo
+						<MessagesList
+							channel={channel}
+							isDisabled={isDisabled}
+							userId={user?.id}
+						/>
+						<SendMessageForm
+							channel={channel}
+							isDisabled={isDisabled}
 							isOwnerChannel={isOwnerChannel}
 							isFollower={isFollower}
 							isSponsor={isSponsor}
@@ -107,11 +120,6 @@ export function LiveChat({
 							isChatPremiumFollowersOnly={
 								isChatPremiumFollowersOnly
 							}
-						/>
-						<SendMessageForm
-							channel={channel}
-							isDisabled={isDisabled}
-							isOwnerChannel={isOwnerChannel}
 						/>
 					</>
 				) : (

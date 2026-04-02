@@ -122,6 +122,7 @@
 			"unavailable": "Chat unavailable",
 			"unavailableMessage": "Chat is unavailable while there is no stream on the channel. Please check back later!",
 			"loading": "Connecting...",
+			"welcome": "Welcome to the chat!",
 			"newMessage": "New message",
 			"rules": {
 				"heading": "Chat Rules",
@@ -141,8 +142,12 @@
 			},
 			"sendMessage": {
 				"placeholder": "Send a message",
+				"replyTo": "Reply to",
 				"emojiPlaceholder": "Search",
 				"errorMessage": "Error while sending message."
+			},
+			"messageItem": {
+				"reply": "In response"
 			}
 		},
 		"settings": {

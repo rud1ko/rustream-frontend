@@ -78,12 +78,14 @@ export type ChatMessageModel = {
   __typename?: 'ChatMessageModel';
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
+  replyTo?: Maybe<ChatMessageModel>;
+  replyToId?: Maybe<Scalars['String']['output']>;
   stream: StreamModel;
-  streamId: Scalars['String']['output'];
+  streamId?: Maybe<Scalars['String']['output']>;
   text: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   user: UserModel;
-  userId: Scalars['String']['output'];
+  userId?: Maybe<Scalars['String']['output']>;
 };
 
 export type CreatePaymentModel = {
@@ -455,6 +457,7 @@ export type ResetPasswordInput = {
 };
 
 export type SendMessageInput = {
+  replyToId?: InputMaybe<Scalars['String']['input']>;
   streamId: Scalars['String']['input'];
   text: Scalars['String']['input'];
 };
@@ -658,7 +661,7 @@ export type SendChatMessageMutationVariables = Exact<{
 }>;
 
 
-export type SendChatMessageMutation = { __typename?: 'Mutation', sendChatMessage: { __typename?: 'ChatMessageModel', streamId: string } };
+export type SendChatMessageMutation = { __typename?: 'Mutation', sendChatMessage: { __typename?: 'ChatMessageModel', streamId?: string | null } };
 
 export type FollowChannelMutationVariables = Exact<{
   channelId: Scalars['String']['input'];
@@ -862,7 +865,7 @@ export type FindChatMessagesByStreamQueryVariables = Exact<{
 }>;
 
 
-export type FindChatMessagesByStreamQuery = { __typename?: 'Query', findChatMessagesByStream: Array<{ __typename?: 'ChatMessageModel', id: string, createdAt: any, text: string, user: { __typename?: 'UserModel', id: string, username: string } }> };
+export type FindChatMessagesByStreamQuery = { __typename?: 'Query', findChatMessagesByStream: Array<{ __typename?: 'ChatMessageModel', id: string, createdAt: any, text: string, user: { __typename?: 'UserModel', id: string, username: string }, replyTo?: { __typename?: 'ChatMessageModel', id: string, text: string, user: { __typename?: 'UserModel', id: string, username: string } } | null }> };
 
 export type FindMyFollowersQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -946,7 +949,7 @@ export type ChatMessageAddedSubscriptionVariables = Exact<{
 }>;
 
 
-export type ChatMessageAddedSubscription = { __typename?: 'Subscription', chatMessageAdded: { __typename?: 'ChatMessageModel', id: string, createdAt: any, text: string, user: { __typename?: 'UserModel', id: string, username: string } } };
+export type ChatMessageAddedSubscription = { __typename?: 'Subscription', chatMessageAdded: { __typename?: 'ChatMessageModel', id: string, createdAt: any, text: string, user: { __typename?: 'UserModel', id: string, username: string }, replyTo?: { __typename?: 'ChatMessageModel', id: string, text: string, user: { __typename?: 'UserModel', id: string, username: string } } | null } };
 
 
 export const CreateUserDocument = gql`
@@ -2308,6 +2311,14 @@ export const FindChatMessagesByStreamDocument = gql`
       id
       username
     }
+    replyTo {
+      id
+      text
+      user {
+        id
+        username
+      }
+    }
   }
 }
     `;
@@ -3041,6 +3052,14 @@ export const ChatMessageAddedDocument = gql`
     user {
       id
       username
+    }
+    replyTo {
+      id
+      text
+      user {
+        id
+        username
+      }
     }
   }
 }

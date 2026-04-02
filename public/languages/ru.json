@@ -122,6 +122,7 @@
 			"unavailable": "Чат не доступен",
 			"unavailableMessage": "Чат недоступен, пока на канале нет трансляции. Пожалуйста, загляните позже!",
 			"loading": "Подключение...",
+			"welcome": "Добро пожаловать в чат!",
 			"newMessage": "Новое сообщение",
 			"rules": {
 				"heading": "Правила чата",
@@ -141,8 +142,12 @@
 			},
 			"sendMessage": {
 				"placeholder": "Отправить сообщение",
+				"replyTo": "Ответ для",
 				"emojiPlaceholder": "Поиск",
 				"errorMessage": "Ошибка при отправке сообщения"
+			},
+			"messageItem": {
+				"reply": "В ответ"
 			}
 		},
 		"settings": {
