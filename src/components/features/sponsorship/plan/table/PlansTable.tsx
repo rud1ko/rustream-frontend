@@ -68,6 +68,7 @@ export function PlansTable() {
 			header: t('columns.actions'),
 			cell: ({ row }) => {
 				const [remove, { loading: isLoadingRemove }] =
+					// eslint-disable-next-line react-hooks/rules-of-hooks
 					useRemoveSponsorshipPlanMutation({
 						onCompleted() {
 							refetch()

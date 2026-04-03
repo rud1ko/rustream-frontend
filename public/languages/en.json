@@ -78,6 +78,10 @@
 				"fullscreen": {
 					"open": "Fullscreen",
 					"exit": "Exit Fullscreen"
+				},
+				"quality": {
+					"label": "Quality",
+					"auto": "Automatic"
 				}
 			}
 		},

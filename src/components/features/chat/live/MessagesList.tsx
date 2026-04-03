@@ -36,7 +36,8 @@ export function MessagesList({
 	const [hasNewMessage, setHasNewMessage] = useState(false)
 
 	const { data: messagesData } = useFindChatMessagesByStreamQuery({
-		variables: { streamId: channel.stream.id }
+		variables: { streamId: channel.stream.id },
+		fetchPolicy: 'network-only'
 	})
 
 	const { data: sponsorsData } = useFindSponsorsByChannelQuery({

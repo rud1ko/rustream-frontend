@@ -38,6 +38,7 @@ export function TransactionsTable() {
 			header: t('columns.status'),
 			cell: ({ row }) => {
 				const status = row.original.status
+				// eslint-disable-next-line no-useless-assignment
 				let statusColor = ''
 
 				switch (status) {

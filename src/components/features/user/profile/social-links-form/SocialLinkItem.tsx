@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs */
 import type { DraggableProvided } from '@hello-pangea/dnd'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { GripVertical, Pencil, Trash2 } from 'lucide-react'

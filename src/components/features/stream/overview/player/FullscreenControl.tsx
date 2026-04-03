@@ -18,15 +18,18 @@ export function FullscreenControl({
 	const Icon = isFullscreen ? Minimize : Maximize
 
 	return (
-		<div className='flex items-center justify-center gap-4'>
+		<div
+			className='flex items-center justify-center gap-4'
+			onDoubleClick={e => e.stopPropagation()}
+		>
 			<Hint label={isFullscreen ? t('exit') : t('open')} asChild>
 				<Button
 					variant='ghost'
 					size='icon'
 					onClick={onToggle}
-					className='text-white hover:bg-white/10'
+					className='hover:bg-white/20'
 				>
-					<Icon className='size-6' />
+					<Icon className='size-6 text-white' />
 				</Button>
 			</Hint>
 		</div>

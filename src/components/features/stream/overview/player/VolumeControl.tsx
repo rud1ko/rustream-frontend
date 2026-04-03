@@ -34,15 +34,18 @@ export function VolumeControl({
 	}
 
 	return (
-		<div className='flex items-center gap-2'>
+		<div
+			className='flex items-center gap-2'
+			onDoubleClick={e => e.stopPropagation()}
+		>
 			<Hint label={t('volume')} asChild>
 				<Button
 					variant='ghost'
 					size='icon'
 					onClick={onToggle}
-					className='text-white hover:bg-white/10'
+					className='hover:bg-white/20'
 				>
-					<Icon className='size-6' />
+					<Icon className='size-6 text-white' />
 				</Button>
 			</Hint>
 			<Slider

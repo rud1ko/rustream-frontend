@@ -1,12 +1,15 @@
 import { Medal, Reply, Send } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import Link from 'next/link'
+import { useCallback } from 'react'
 
 import { FindChatMessagesByStreamQuery } from '@/graphql/generated/output'
 
 import { useChat } from '@/hooks/useChat'
 
-import { cn } from '@/utils/tw-merge'
 import { APP_URL } from '@/libs/constants/url.constants'
+
+import { cn } from '@/utils/tw-merge'
 
 interface MessageItemProps {
 	message: FindChatMessagesByStreamQuery['findChatMessagesByStream'][0]
@@ -42,6 +45,29 @@ export function MessageItem({
 		minute: '2-digit'
 	})
 
+	const getMessageAuthor = useCallback(() => {
+		const content = (
+			<p className='flex items-center whitespace-nowrap text-sm font-semibold'>
+				{isSponsor && (
+					<Medal className='mr-1 size-3.5' style={{ color }} />
+				)}
+				<span className='truncate' style={{ color }}>
+					{message.user.username}
+				</span>
+			</p>
+		)
+
+		if (userId === message.user.id) {
+			return content
+		}
+
+		return (
+			<Link href={`${APP_URL}/${message.user.username}`} target='_blank'>
+				{content}
+			</Link>
+		)
+	}, [isSponsor, color, message.user.username, message.user.id, userId])
+
 	return (
 		<div
 			className={cn(
@@ -57,7 +83,9 @@ export function MessageItem({
 						<span className='flex-shrink-0'>{t('reply')}</span>
 						<span
 							className='flex-shrink-0 font-medium'
-							style={{ color: getUserColor(replyTo.user.username)! }}
+							style={{
+								color: getUserColor(replyTo.user.username)!
+							}}
 						>
 							@{replyTo.user.username}:
 						</span>
@@ -65,17 +93,7 @@ export function MessageItem({
 					</div>
 				)}
 				<div className='flex flex-wrap items-baseline gap-1'>
-					<p className='flex items-center whitespace-nowrap text-sm font-semibold'>
-						{isSponsor && (
-							<Medal
-								className='mr-1 size-3.5'
-								style={{ color }}
-							/>
-						)}
-						<span className='truncate' style={{ color }}>
-							{message.user.username}
-						</span>
-					</p>
+					{getMessageAuthor()}
 					<p className='break-all text-sm'>{message.text}</p>
 				</div>
 			</div>

@@ -21,8 +21,6 @@ export function RecommededChannels() {
 		})
 	const channels = data?.findRecommendedChannels ?? []
 
-	console.log({isLoadingRecommended})
-
 	return (
 		<div>
 			<Separator className='mb-3' />
