@@ -1,29 +1,36 @@
-import { useTracks } from '@livekit/components-react'
+import { useParticipantTracks } from '@livekit/components-react'
 import { RemoteParticipant, Track } from 'livekit-client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useEventListener } from 'usehooks-ts'
 
 import { LiveBadge } from '@/components/ui/elements/LiveBadge'
 
+import { FindChannelByUsernameQuery } from '@/graphql/generated/output'
+
+import { useStream } from '@/hooks/useStream'
+
 import { cn } from '@/utils/tw-merge'
 
 import { FullscreenControl } from './FullscreenControl'
+import { FullscreenStreamInfo } from './FullscreenStreamInfo'
+import { PauseControl } from './PauseControl'
 import { QualityControl } from './QualityControl'
 import { VolumeControl } from './VolumeControl'
 
 interface StreamPlayerProps {
+	channel: FindChannelByUsernameQuery['findChannelByUsername']
 	participant: RemoteParticipant
 }
 
 const CONTROLS_HIDE_DELAY = 3000
 
-export function StreamPlayer({ participant }: StreamPlayerProps) {
+export function StreamPlayer({ channel, participant }: StreamPlayerProps) {
 	const videoRef = useRef<HTMLVideoElement>(null)
 	const wrapperRef = useRef<HTMLDivElement>(null)
 	const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-	const [volume, setVolume] = useState(0)
-	const [isFullscreen, setIsFullscreen] = useState(false)
+	const { volume, isFullscreen, setVolume, setIsFullscreen } = useStream()
+
 	const [showControls, setShowControls] = useState(true)
 
 	const resetHideTimer = useCallback(() => {
@@ -78,8 +85,9 @@ export function StreamPlayer({ participant }: StreamPlayerProps) {
 
 	function toggleMute() {
 		const isMuted = volume === 0
+		const newVolume = isMuted ? 50 : 0
 
-		setVolume(isMuted ? 50 : 0)
+		setVolume(newVolume)
 
 		if (videoRef.current) {
 			videoRef.current.muted = !isMuted
@@ -88,8 +96,11 @@ export function StreamPlayer({ participant }: StreamPlayerProps) {
 	}
 
 	useEffect(() => {
-		onVolumeChange(0)
-	}, [])
+		if (videoRef.current) {
+			videoRef.current.muted = volume === 0
+			videoRef.current.volume = volume * 0.01
+		}
+	}, [volume])
 
 	function toggleFullscreen() {
 		if (isFullscreen) {
@@ -110,8 +121,10 @@ export function StreamPlayer({ participant }: StreamPlayerProps) {
 		handleFullscreenChange
 	)
 
-	useTracks([Track.Source.Camera, Track.Source.Microphone])
-		.filter(track => track.participant.identity === participant.identity)
+	useParticipantTracks(
+		[Track.Source.Camera, Track.Source.Microphone],
+		participant.identity
+	)
 		// eslint-disable-next-line react-hooks/refs
 		.forEach(track => {
 			try {
@@ -146,17 +159,27 @@ export function StreamPlayer({ participant }: StreamPlayerProps) {
 				)}
 			>
 				<div className='absolute top-0 h-16 w-full bg-gradient-to-b from-black/60 to-transparent' />
+				{isFullscreen && <FullscreenStreamInfo channel={channel} />}
 				<div className='absolute right-4 top-4'>
 					<LiveBadge />
 				</div>
 				<div className='absolute bottom-0 flex h-16 w-full items-center justify-between bg-gradient-to-t from-black/60 to-transparent px-4'>
-					<VolumeControl
-						onToggle={toggleMute}
-						onChange={onVolumeChange}
-						value={volume}
-					/>
-					<div className='flex items-center gap-8'>
-						<QualityControl participant={participant} />
+					<div className='flex items-center gap-2'>
+						<PauseControl
+							participantIdentity={participant.identity}
+						/>
+						<VolumeControl
+							onToggle={toggleMute}
+							onChange={onVolumeChange}
+							value={volume}
+						/>
+					</div>
+					<div className='flex items-center gap-2'>
+						<QualityControl
+							participant={participant}
+							// eslint-disable-next-line react-hooks/refs
+							container={wrapperRef.current}
+						/>
 						<FullscreenControl
 							isFullscreen={isFullscreen}
 							onToggle={toggleFullscreen}

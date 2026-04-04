@@ -1,4 +1,4 @@
-import { useTracks } from '@livekit/components-react'
+import { useParticipantTracks } from '@livekit/components-react'
 import {
 	RemoteParticipant,
 	RemoteTrackPublication,
@@ -7,7 +7,7 @@ import {
 } from 'livekit-client'
 import { Settings } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 
 import { Button } from '@/components/ui/common/Button'
 import {
@@ -18,10 +18,13 @@ import {
 } from '@/components/ui/common/DropdownMenu'
 import { Hint } from '@/components/ui/elements/Hint'
 
+import { useStream } from '@/hooks/useStream'
+
 export type QualityOption = VideoQuality | 'auto'
 
 interface QualityControlProps {
 	participant: RemoteParticipant
+	container?: HTMLElement | null
 }
 
 const QUALITY_OPTIONS: { value: QualityOption; label: string }[] = [
@@ -31,20 +34,21 @@ const QUALITY_OPTIONS: { value: QualityOption; label: string }[] = [
 	{ value: VideoQuality.LOW, label: '360p' }
 ]
 
-export function QualityControl({ participant }: QualityControlProps) {
+export function QualityControl({
+	participant,
+	container
+}: QualityControlProps) {
 	const t = useTranslations('stream.video.player.quality')
-	const [quality, setQuality] = useState<QualityOption>('auto')
+	const { quality, setQuality } = useStream()
 
-	const tracks = useTracks([
-		Track.Source.Camera,
-		Track.Source.Microphone
-	]).filter(track => track.participant.identity === participant.identity)
+	const tracks = useParticipantTracks(
+		[Track.Source.Camera, Track.Source.Microphone],
+		participant.identity
+	)
 
-	const handleQualityChange = useCallback(
-		(newQuality: QualityOption) => {
-			setQuality(newQuality)
-
-			if (newQuality === 'auto') {
+	const applyQuality = useCallback(
+		(q: QualityOption) => {
+			if (q === 'auto') {
 				tracks.forEach(track => {
 					if (
 						track.source === Track.Source.Camera &&
@@ -60,12 +64,20 @@ export function QualityControl({ participant }: QualityControlProps) {
 						track.source === Track.Source.Camera &&
 						track.publication instanceof RemoteTrackPublication
 					) {
-						track.publication.setVideoQuality(newQuality)
+						track.publication.setVideoQuality(q)
 					}
 				})
 			}
 		},
 		[tracks]
+	)
+
+	const handleQualityChange = useCallback(
+		(newQuality: QualityOption) => {
+			setQuality(newQuality)
+			applyQuality(newQuality)
+		},
+		[setQuality, applyQuality]
 	)
 
 	const currentLabel =
@@ -91,6 +103,7 @@ export function QualityControl({ participant }: QualityControlProps) {
 
 			<DropdownMenuContent
 				align='end'
+				container={container}
 				onDoubleClick={e => e.stopPropagation()}
 			>
 				{QUALITY_OPTIONS.map(option => (

@@ -75,6 +75,10 @@
 			"loading": "Connecting...",
 			"player": {
 				"volume": "Volume",
+				"pause": {
+					"pause": "Pause",
+					"play": "Resume"
+				},
 				"fullscreen": {
 					"open": "Fullscreen",
 					"exit": "Exit Fullscreen"

@@ -1,7 +1,8 @@
-import { useParticipants } from '@livekit/components-react'
 import { Clock, User } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
+
+import { useParticipantsCount } from '@/hooks/useParticipantsCount'
 
 import { formatDuration } from '@/utils/format-duration'
 import { getElapsedSeconds } from '@/utils/get-elapsed-seconds'
@@ -14,13 +15,11 @@ interface StreamStatsProps {
 export function StreamStats({ startedAt, isLive }: StreamStatsProps) {
 	const t = useTranslations('stream.info')
 
-	const participants = useParticipants()
+	const participantsCount = useParticipantsCount()
 
 	const [elapsedTime, setElapsedTime] = useState(() =>
 		getElapsedSeconds(startedAt)
 	)
-
-	const participantCount = participants.length - 1
 
 	useEffect(() => {
 		if (!startedAt || !isLive) {
@@ -49,7 +48,7 @@ export function StreamStats({ startedAt, isLive }: StreamStatsProps) {
 		<div className='flex items-center gap-x-3 text-xs font-semibold'>
 			<div className='flex items-center gap-x-1 text-rose-500'>
 				<User className='size-4' />
-				{participantCount} {t('viewers')}
+				{participantsCount} {t('viewers')}
 			</div>
 			<div className='flex items-center gap-x-1 text-muted-foreground'>
 				<Clock className='size-4' />

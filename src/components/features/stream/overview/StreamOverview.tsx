@@ -4,6 +4,7 @@ import { LiveKitRoom } from '@livekit/components-react'
 
 import type { FindChannelByUsernameQuery } from '@/graphql/generated/output'
 
+import { useStream } from '@/hooks/useStream'
 import { useStreamToken } from '@/hooks/useStreamToken'
 
 import { LiveChat, LiveChatSkeleton } from '../../chat/live/LiveChat'
@@ -18,6 +19,7 @@ interface StreamOverviewProps {
 
 export function StreamOverview({ channel }: StreamOverviewProps) {
 	const { token, name, identity } = useStreamToken(channel.id)
+	const { reset: resetStream } = useStream()
 
 	if (!token || !name || !identity) {
 		return <StreamOverviewSkeleton />
@@ -29,6 +31,7 @@ export function StreamOverview({ channel }: StreamOverviewProps) {
 				token={token}
 				serverUrl={process.env.NEXT_PUBLIC_LIVEKIT_WS_URL}
 				className='relative h-full w-full'
+				onDisconnected={resetStream}
 			>
 				<div className='scrollbar-hide h-full overflow-y-auto lg:mr-[22rem]'>
 					<StreamVideo channel={channel} />

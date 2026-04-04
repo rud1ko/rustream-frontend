@@ -1,7 +1,7 @@
 import {
 	useConnectionState,
-	useRemoteParticipant,
-	useTracks
+	useParticipantTracks,
+	useRemoteParticipant
 } from '@livekit/components-react'
 import { ConnectionState, Track } from 'livekit-client'
 import { JSX } from 'react'
@@ -22,10 +22,10 @@ export function StreamVideo({ channel }: StreamVideoProps) {
 	const connectionState = useConnectionState()
 	const participant = useRemoteParticipant(channel.id)
 
-	const tracks = useTracks([
-		Track.Source.Camera,
-		Track.Source.Microphone
-	]).filter(track => track.participant.identity === channel.id)
+	const tracks = useParticipantTracks(
+		[Track.Source.Camera, Track.Source.Microphone],
+		participant?.identity
+	)
 
 	let content: JSX.Element
 
@@ -34,14 +34,10 @@ export function StreamVideo({ channel }: StreamVideoProps) {
 	} else if (!participant || tracks.length === 0) {
 		content = <LoadingStream />
 	} else {
-		content = <StreamPlayer participant={participant} />
+		content = <StreamPlayer channel={channel} participant={participant} />
 	}
 
-	return (
-		<div className='group relative aspect-video'>
-			{content}
-		</div>
-	)
+	return <div className='group relative aspect-video'>{content}</div>
 }
 
 export function StreamVideoSkeleton() {
