@@ -1,0 +1,3 @@
+mutation CreateChannelTarget($data: CreateChannelTargetInput!) {
+  createChannelTarget(data: $data)
+}

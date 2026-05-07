@@ -30,8 +30,16 @@ query FindChannelByUsername($username: String!) {
 			description
 			price
 		}
+		sponsorshipSubscriptions {
+			id
+		}
 		followings {
 			id
+		}
+		channelTargets {
+			id
+			value
+			type
 		}
 	}
 }

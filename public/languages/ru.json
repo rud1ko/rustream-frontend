@@ -38,7 +38,8 @@
 				"followers": "Подписчики",
 				"sponsors": "Спонсоры",
 				"premium": "Премиум планы",
-				"transactions": "Транзакции"
+				"transactions": "Транзакции",
+				"targets": "Цели"
 			},
 			"userNav": {
 				"home": "Главная",
@@ -121,6 +122,13 @@
 			"heading": "Информация про",
 			"followersCount": "фолловеров",
 			"noDescription": "Описание не указано"
+		},
+		"channelTargets": {
+			"heading": "Цели канала",
+			"completed": "Цель достигнута!",
+			"remaining": "Осталось: {count}",
+			"followers": "подписчиков",
+			"subscriptions": "спонсоров"
 		},
 		"sponsors": {
 			"heading": "Спонсоры канала"
@@ -609,6 +617,32 @@
 				"failed": "Ошибка",
 				"expired": "Истек",
 				"amount": "Сумма"
+			}
+		},
+		"targets": {
+			"header": {
+				"heading": "Цели",
+				"description": "Здесь отображаются цели автора канала на 2 категории: Подписчики и Фолловеры канала"
+			},
+			"columns": {
+				"date": "Дата создания",
+				"type": "Тип",
+				"value": "Значение",
+				"actions": "Действия",
+				"remove": "Удалить",
+				"successMessage": "Цель успешно удалена",
+				"removeMessage": "Ошибка при удалении цели"
+			},
+			"createForm": {
+				"trigger": "Создать цель",
+				"heading": "Создать цель",
+				"typeLabel": "Тип",
+				"typePlaceholder": "Тип цели: SUBSCRIPTIONS OR FOLLOWERS",
+				"valueLabel": "Значение",
+				"valuePlaceholder": "Укажите значение, которое хотите достигнуть",
+				"submitButton": "Создать",
+				"successMessage": "Цель создана",
+				"errorMessage": "Ошибка при создании цели"
 			}
 		}
 	},

@@ -1,0 +1,9 @@
+query findAllChannelTargetsByUserId {
+	findAllChannelTargetsByUserId {
+		id
+		value
+    type
+    createdAt
+    updatedAt
+	}
+}

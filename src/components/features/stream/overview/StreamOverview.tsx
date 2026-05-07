@@ -10,6 +10,7 @@ import { useStreamToken } from '@/hooks/useStreamToken'
 import { LiveChat, LiveChatSkeleton } from '../../chat/live/LiveChat'
 
 import { AboutChannel, AboutChannelSkeleton } from './info/AboutChannel'
+import { ChannelTargets } from './info/ChannelTargets'
 import { StreamInfo, StreamInfoSkeleton } from './info/StreamInfo'
 import { StreamVideo, StreamVideoSkeleton } from './player/StreamVideo'
 
@@ -37,7 +38,10 @@ export function StreamOverview({ channel }: StreamOverviewProps) {
 					<StreamVideo channel={channel} />
 					<div className='p-4'>
 						<StreamInfo channel={channel} />
-						<AboutChannel channel={channel} />
+						<div className='mt-6 flex gap-4 flex-wrap'>
+							<AboutChannel channel={channel} />
+							<ChannelTargets channel={channel} />
+						</div>
 					</div>
 				</div>
 				<div className='fixed right-0 top-[75px] hidden h-[calc(100vh-75px)] w-[22rem] overflow-hidden overscroll-contain lg:block'>

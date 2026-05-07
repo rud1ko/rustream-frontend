@@ -1,0 +1,3 @@
+mutation RemoveChannelTarget($targetId: String!) {
+	removeChannelTarget(targetId: $targetId)
+}

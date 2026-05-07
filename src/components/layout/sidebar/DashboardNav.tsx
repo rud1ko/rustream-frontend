@@ -1,6 +1,7 @@
 import {
 	Banknote,
 	DollarSign,
+	Flag,
 	KeyRound,
 	Medal,
 	MessageSquare,
@@ -50,6 +51,11 @@ export function DashboardNav() {
 			label: t('transactions'),
 			href: '/dashboard/transactions',
 			icon: Banknote
+		},
+		{
+			label: t('targets'),
+			href: '/dashboard/targets',
+			icon: Flag
 		}
 	]
 

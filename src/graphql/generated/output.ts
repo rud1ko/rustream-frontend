@@ -74,6 +74,22 @@ export type ChangeStreamInfoInput = {
   title: Scalars['String']['input'];
 };
 
+export type ChannelTargetModel = {
+  __typename?: 'ChannelTargetModel';
+  channel: UserModel;
+  channelId: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  type: ChannelTargetType;
+  updatedAt: Scalars['DateTime']['output'];
+  value: Scalars['Float']['output'];
+};
+
+export enum ChannelTargetType {
+  Followers = 'FOLLOWERS',
+  Subscriptions = 'SUBSCRIPTIONS'
+}
+
 export type ChatMessageModel = {
   __typename?: 'ChatMessageModel';
   createdAt: Scalars['DateTime']['output'];
@@ -86,6 +102,11 @@ export type ChatMessageModel = {
   updatedAt: Scalars['DateTime']['output'];
   user: UserModel;
   userId?: Maybe<Scalars['String']['output']>;
+};
+
+export type CreateChannelTargetInput = {
+  type: ChannelTargetType;
+  value: Scalars['Float']['input'];
 };
 
 export type CreatePaymentModel = {
@@ -176,6 +197,7 @@ export type Mutation = {
   changeStreamThumbnail: Scalars['Boolean']['output'];
   cleanAllIngresses: Scalars['Boolean']['output'];
   clearSessionCookie: Scalars['Boolean']['output'];
+  createChannelTarget: Scalars['Boolean']['output'];
   createIngress: Scalars['Boolean']['output'];
   createPayment: CreatePaymentModel;
   createSocialLink: Scalars['Boolean']['output'];
@@ -189,6 +211,7 @@ export type Mutation = {
   loginUser: AuthModel;
   logoutUser: Scalars['Boolean']['output'];
   newPassword: Scalars['Boolean']['output'];
+  removeChannelTarget: Scalars['Boolean']['output'];
   removeProfileAvatar: Scalars['Boolean']['output'];
   removeSession: Scalars['Boolean']['output'];
   removeSocialLink: Scalars['Boolean']['output'];
@@ -240,6 +263,11 @@ export type MutationChangeStreamInfoArgs = {
 
 export type MutationChangeStreamThumbnailArgs = {
   thumbnail: Scalars['Upload']['input'];
+};
+
+
+export type MutationCreateChannelTargetArgs = {
+  data: CreateChannelTargetInput;
 };
 
 
@@ -295,6 +323,11 @@ export type MutationLoginUserArgs = {
 
 export type MutationNewPasswordArgs = {
   data: NewPasswordInput;
+};
+
+
+export type MutationRemoveChannelTargetArgs = {
+  targetId: Scalars['String']['input'];
 };
 
 
@@ -397,6 +430,7 @@ export type PlanModel = {
 export type Query = {
   __typename?: 'Query';
   findAllCategories: Array<CategoryModel>;
+  findAllChannelTargetsByUserId: Array<ChannelTargetModel>;
   findAllOnlineStreams: Array<StreamModel>;
   findAllStreams: Array<StreamModel>;
   findAllUsers: Array<UserModel>;
@@ -574,6 +608,7 @@ export type UserModel = {
   __typename?: 'UserModel';
   avatar?: Maybe<Scalars['String']['output']>;
   bio?: Maybe<Scalars['String']['output']>;
+  channelTargets: Array<ChannelTargetModel>;
   createdAt: Scalars['DateTime']['output'];
   deactivatedAt?: Maybe<Scalars['DateTime']['output']>;
   displayName: Scalars['String']['output'];
@@ -841,12 +876,24 @@ export type FindRandomCategoriesQueryVariables = Exact<{ [key: string]: never; }
 
 export type FindRandomCategoriesQuery = { __typename?: 'Query', findRandomCategories: Array<{ __typename?: 'CategoryModel', title: string, slug: string, thumbnailUrl: string }> };
 
+export type CreateChannelTargetMutationVariables = Exact<{
+  data: CreateChannelTargetInput;
+}>;
+
+
+export type CreateChannelTargetMutation = { __typename?: 'Mutation', createChannelTarget: boolean };
+
+export type FindAllChannelTargetsByUserIdQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type FindAllChannelTargetsByUserIdQuery = { __typename?: 'Query', findAllChannelTargetsByUserId: Array<{ __typename?: 'ChannelTargetModel', id: string, value: number, type: ChannelTargetType, createdAt: any, updatedAt: any }> };
+
 export type FindChannelByUsernameQueryVariables = Exact<{
   username: Scalars['String']['input'];
 }>;
 
 
-export type FindChannelByUsernameQuery = { __typename?: 'Query', findChannelByUsername: { __typename?: 'UserModel', id: string, username: string, displayName: string, avatar?: string | null, bio?: string | null, isVerified: boolean, socialLinks: Array<{ __typename?: 'SocialLinkModel', title: string, url: string }>, stream: { __typename?: 'StreamModel', id: string, title: string, thumbnailUrl?: string | null, isLive: boolean, startedAt?: any | null, isChatEnabled: boolean, isChatFollowersOnly: boolean, isChatPremiumFollowersOnly: boolean, category?: { __typename?: 'CategoryModel', id: string, title: string } | null }, sponsorshipPlans: Array<{ __typename?: 'PlanModel', id: string, title: string, description?: string | null, price: number }>, followings: Array<{ __typename?: 'FollowModel', id: string }> } };
+export type FindChannelByUsernameQuery = { __typename?: 'Query', findChannelByUsername: { __typename?: 'UserModel', id: string, username: string, displayName: string, avatar?: string | null, bio?: string | null, isVerified: boolean, socialLinks: Array<{ __typename?: 'SocialLinkModel', title: string, url: string }>, stream: { __typename?: 'StreamModel', id: string, title: string, thumbnailUrl?: string | null, isLive: boolean, startedAt?: any | null, isChatEnabled: boolean, isChatFollowersOnly: boolean, isChatPremiumFollowersOnly: boolean, category?: { __typename?: 'CategoryModel', id: string, title: string } | null }, sponsorshipPlans: Array<{ __typename?: 'PlanModel', id: string, title: string, description?: string | null, price: number }>, sponsorshipSubscriptions: Array<{ __typename?: 'SubscriptionModel', id: string }>, followings: Array<{ __typename?: 'FollowModel', id: string }>, channelTargets: Array<{ __typename?: 'ChannelTargetModel', id: string, value: number, type: ChannelTargetType }> } };
 
 export type FindRecommendedChannelsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -859,6 +906,13 @@ export type FindSponsorsByChannelQueryVariables = Exact<{
 
 
 export type FindSponsorsByChannelQuery = { __typename?: 'Query', findSponsorsByChannel: Array<{ __typename?: 'SubscriptionModel', user: { __typename?: 'UserModel', id: string, username: string, avatar?: string | null }, plan: { __typename?: 'PlanModel', title: string } }> };
+
+export type RemoveChannelTargetMutationVariables = Exact<{
+  targetId: Scalars['String']['input'];
+}>;
+
+
+export type RemoveChannelTargetMutation = { __typename?: 'Mutation', removeChannelTarget: boolean };
 
 export type FindChatMessagesByStreamQueryVariables = Exact<{
   streamId: Scalars['String']['input'];
@@ -2138,6 +2192,80 @@ export type FindRandomCategoriesQueryHookResult = ReturnType<typeof useFindRando
 export type FindRandomCategoriesLazyQueryHookResult = ReturnType<typeof useFindRandomCategoriesLazyQuery>;
 export type FindRandomCategoriesSuspenseQueryHookResult = ReturnType<typeof useFindRandomCategoriesSuspenseQuery>;
 export type FindRandomCategoriesQueryResult = Apollo.QueryResult<FindRandomCategoriesQuery, FindRandomCategoriesQueryVariables>;
+export const CreateChannelTargetDocument = gql`
+    mutation CreateChannelTarget($data: CreateChannelTargetInput!) {
+  createChannelTarget(data: $data)
+}
+    `;
+export type CreateChannelTargetMutationFn = Apollo.MutationFunction<CreateChannelTargetMutation, CreateChannelTargetMutationVariables>;
+
+/**
+ * __useCreateChannelTargetMutation__
+ *
+ * To run a mutation, you first call `useCreateChannelTargetMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCreateChannelTargetMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [createChannelTargetMutation, { data, loading, error }] = useCreateChannelTargetMutation({
+ *   variables: {
+ *      data: // value for 'data'
+ *   },
+ * });
+ */
+export function useCreateChannelTargetMutation(baseOptions?: Apollo.MutationHookOptions<CreateChannelTargetMutation, CreateChannelTargetMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<CreateChannelTargetMutation, CreateChannelTargetMutationVariables>(CreateChannelTargetDocument, options);
+      }
+export type CreateChannelTargetMutationHookResult = ReturnType<typeof useCreateChannelTargetMutation>;
+export type CreateChannelTargetMutationResult = Apollo.MutationResult<CreateChannelTargetMutation>;
+export type CreateChannelTargetMutationOptions = Apollo.BaseMutationOptions<CreateChannelTargetMutation, CreateChannelTargetMutationVariables>;
+export const FindAllChannelTargetsByUserIdDocument = gql`
+    query findAllChannelTargetsByUserId {
+  findAllChannelTargetsByUserId {
+    id
+    value
+    type
+    createdAt
+    updatedAt
+  }
+}
+    `;
+
+/**
+ * __useFindAllChannelTargetsByUserIdQuery__
+ *
+ * To run a query within a React component, call `useFindAllChannelTargetsByUserIdQuery` and pass it any options that fit your needs.
+ * When your component renders, `useFindAllChannelTargetsByUserIdQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useFindAllChannelTargetsByUserIdQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useFindAllChannelTargetsByUserIdQuery(baseOptions?: Apollo.QueryHookOptions<FindAllChannelTargetsByUserIdQuery, FindAllChannelTargetsByUserIdQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useQuery<FindAllChannelTargetsByUserIdQuery, FindAllChannelTargetsByUserIdQueryVariables>(FindAllChannelTargetsByUserIdDocument, options);
+      }
+export function useFindAllChannelTargetsByUserIdLazyQuery(baseOptions?: Apollo.LazyQueryHookOptions<FindAllChannelTargetsByUserIdQuery, FindAllChannelTargetsByUserIdQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return Apollo.useLazyQuery<FindAllChannelTargetsByUserIdQuery, FindAllChannelTargetsByUserIdQueryVariables>(FindAllChannelTargetsByUserIdDocument, options);
+        }
+export function useFindAllChannelTargetsByUserIdSuspenseQuery(baseOptions?: Apollo.SkipToken | Apollo.SuspenseQueryHookOptions<FindAllChannelTargetsByUserIdQuery, FindAllChannelTargetsByUserIdQueryVariables>) {
+          const options = baseOptions === Apollo.skipToken ? baseOptions : {...defaultOptions, ...baseOptions}
+          return Apollo.useSuspenseQuery<FindAllChannelTargetsByUserIdQuery, FindAllChannelTargetsByUserIdQueryVariables>(FindAllChannelTargetsByUserIdDocument, options);
+        }
+export type FindAllChannelTargetsByUserIdQueryHookResult = ReturnType<typeof useFindAllChannelTargetsByUserIdQuery>;
+export type FindAllChannelTargetsByUserIdLazyQueryHookResult = ReturnType<typeof useFindAllChannelTargetsByUserIdLazyQuery>;
+export type FindAllChannelTargetsByUserIdSuspenseQueryHookResult = ReturnType<typeof useFindAllChannelTargetsByUserIdSuspenseQuery>;
+export type FindAllChannelTargetsByUserIdQueryResult = Apollo.QueryResult<FindAllChannelTargetsByUserIdQuery, FindAllChannelTargetsByUserIdQueryVariables>;
 export const FindChannelByUsernameDocument = gql`
     query FindChannelByUsername($username: String!) {
   findChannelByUsername(username: $username) {
@@ -2171,8 +2299,16 @@ export const FindChannelByUsernameDocument = gql`
       description
       price
     }
+    sponsorshipSubscriptions {
+      id
+    }
     followings {
       id
+    }
+    channelTargets {
+      id
+      value
+      type
     }
   }
 }
@@ -2301,6 +2437,37 @@ export type FindSponsorsByChannelQueryHookResult = ReturnType<typeof useFindSpon
 export type FindSponsorsByChannelLazyQueryHookResult = ReturnType<typeof useFindSponsorsByChannelLazyQuery>;
 export type FindSponsorsByChannelSuspenseQueryHookResult = ReturnType<typeof useFindSponsorsByChannelSuspenseQuery>;
 export type FindSponsorsByChannelQueryResult = Apollo.QueryResult<FindSponsorsByChannelQuery, FindSponsorsByChannelQueryVariables>;
+export const RemoveChannelTargetDocument = gql`
+    mutation RemoveChannelTarget($targetId: String!) {
+  removeChannelTarget(targetId: $targetId)
+}
+    `;
+export type RemoveChannelTargetMutationFn = Apollo.MutationFunction<RemoveChannelTargetMutation, RemoveChannelTargetMutationVariables>;
+
+/**
+ * __useRemoveChannelTargetMutation__
+ *
+ * To run a mutation, you first call `useRemoveChannelTargetMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useRemoveChannelTargetMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [removeChannelTargetMutation, { data, loading, error }] = useRemoveChannelTargetMutation({
+ *   variables: {
+ *      targetId: // value for 'targetId'
+ *   },
+ * });
+ */
+export function useRemoveChannelTargetMutation(baseOptions?: Apollo.MutationHookOptions<RemoveChannelTargetMutation, RemoveChannelTargetMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<RemoveChannelTargetMutation, RemoveChannelTargetMutationVariables>(RemoveChannelTargetDocument, options);
+      }
+export type RemoveChannelTargetMutationHookResult = ReturnType<typeof useRemoveChannelTargetMutation>;
+export type RemoveChannelTargetMutationResult = Apollo.MutationResult<RemoveChannelTargetMutation>;
+export type RemoveChannelTargetMutationOptions = Apollo.BaseMutationOptions<RemoveChannelTargetMutation, RemoveChannelTargetMutationVariables>;
 export const FindChatMessagesByStreamDocument = gql`
     query FindChatMessagesByStream($streamId: String!) {
   findChatMessagesByStream(streamId: $streamId) {

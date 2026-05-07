@@ -47,7 +47,8 @@
 				"followers": "Followers",
 				"sponsors": "Sponsors",
 				"premium": "Premium Plans",
-				"transactions": "Transactions"
+				"transactions": "Transactions",
+				"targets": "Targets"
 			}
 		}
 	},
@@ -121,6 +122,13 @@
 			"heading": "About",
 			"followersCount": "followers",
 			"noDescription": "Description not provided."
+		},
+		"channelTargets": {
+			"heading": "Channel Goals",
+			"completed": "Goal achieved!",
+			"remaining": "Remaining: {count}",
+			"followers": "followers",
+			"subscriptions": "sponsors"
 		},
 		"sponsors": {
 			"heading": "Channel Sponsors"
@@ -608,6 +616,32 @@
 				"failed": "Failed",
 				"expired": "Expired",
 				"amount": "Amount"
+			}
+		},
+		"targets": {
+			"header": {
+				"heading": "Targets",
+				"description": "Here the channel author's goals are displayed in 2 categories: Subscribers and Channel Followers"
+			},
+			"columns": {
+				"date": "Creation Date",
+				"type": "Type",
+				"value": "Value",
+				"actions": "Actions",
+				"remove": "Remove",
+				"successMessage": "Target successfully removed",
+				"removeMessage": "Error while removing the target"
+			},
+			"createForm": {
+				"trigger": "Create Target",
+				"heading": "Create Target",
+				"typeLabel": "Type",
+				"typePlaceholder": "Target type: SUBSCRIPTIONS OR FOLLOWERS",
+				"valueLabel": "Value",
+				"valuePlaceholder": "Choose the value, which you want to achieve",
+				"submitButton": "Create",
+				"successMessage": "Target created",
+				"errorMessage": "Error while creating the target"
 			}
 		}
 	},

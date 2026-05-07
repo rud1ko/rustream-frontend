@@ -1,12 +1,7 @@
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 
-import {
-	Card,
-	CardContent,
-	CardHeader,
-	CardTitle
-} from '@/components/ui/common/Card'
+import { Card, CardContent } from '@/components/ui/common/Card'
 import { Skeleton } from '@/components/ui/common/Skeleton'
 
 import type { FindChannelByUsernameQuery } from '@/graphql/generated/output'
@@ -21,43 +16,43 @@ export function AboutChannel({ channel }: AboutChannelProps) {
 	const t = useTranslations('stream.aboutChannel')
 
 	return (
-		<Card className='mt-6'>
-			<CardHeader className='p-4'>
-				<CardTitle className='text-xl'>
-					{t('heading')} {channel.displayName}
-				</CardTitle>
-			</CardHeader>
-			<CardContent className='-mt-1 space-y-2 px-4'>
-				<div className='text-[15px] text-foreground'>
-					<span className='font-semibold'>
-						{channel.followings.length}
-					</span>{' '}
-					{t('followersCount')}
-				</div>
-				<div className='text-[15px] text-muted-foreground'>
-					{channel.bio ?? t('noDescription')}
-				</div>
-				{channel.socialLinks.length ? (
-					<div className='grid gap-x-3 md:grid-cols-3 xl:grid-cols-8'>
-						{channel.socialLinks.map((socialLink, index) => {
-							const Icon = getSocialIcon(socialLink.url)
-
-							return (
-								<Link
-									key={index}
-									href={socialLink.url}
-									className='flex items-center pr-1 text-[15px] hover:text-primary'
-									target='_blank'
-								>
-									<Icon className='mr-2 size-4' />
-									{socialLink.title}
-								</Link>
-							)
-						})}
+		<div className='flex flex-1 flex-col'>
+			<h2 className='mb-2 text-xl'>
+				{t('heading')} {channel.displayName}
+			</h2>
+			<Card className='w-full'>
+				<CardContent className='-mt-1 space-y-2 p-4'>
+					<div className='text-[15px] text-foreground'>
+						<span className='font-semibold'>
+							{channel.followings.length}
+						</span>{' '}
+						{t('followersCount')}
 					</div>
-				) : null}
-			</CardContent>
-		</Card>
+					<div className='text-[15px] text-muted-foreground'>
+						{channel.bio ?? t('noDescription')}
+					</div>
+					{channel.socialLinks.length ? (
+						<div className='grid gap-x-3 md:grid-cols-3 xl:grid-cols-8'>
+							{channel.socialLinks.map((socialLink, index) => {
+								const Icon = getSocialIcon(socialLink.url)
+
+								return (
+									<Link
+										key={index}
+										href={socialLink.url}
+										className='flex items-center pr-1 text-[15px] hover:text-primary'
+										target='_blank'
+									>
+										<Icon className='mr-2 size-4' />
+										{socialLink.title}
+									</Link>
+								)
+							})}
+						</div>
+					) : null}
+				</CardContent>
+			</Card>
+		</div>
 	)
 }
 
