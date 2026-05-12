@@ -52,7 +52,7 @@ export function SocialLinksList() {
 
 		const bulkUpdateData = items.map((socialLink, index) => ({
 			id: socialLink.id,
-			position: index
+			position: String(index)
 		}))
 
 		setSocialLinks(items)
